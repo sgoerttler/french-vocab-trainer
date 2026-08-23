@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>French-English Flashcard Box</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Login / signup screen -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <h1>French-English<br>Flashcard Box</h1>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="you@example.com"
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Password"
+        >
+
+        <button id="signinBtn" type="button" class="primary">Log in</button>
+      </form>
+
+      <button id="signupBtn" class="secondary auth-secondary">
+        Create account
+      </button>
+
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+  </section>
+
+
+  <!-- Actual application -->
+  <main id="app" class="app hidden">
+
+    <header class="topbar">
+      <div>
+        <h1>French-English<br>Flashcard Box</h1>
+      </div>
+
+      <div id="loggedInControls">
+        <span id="userEmail"></span>
+        <button id="logoutBtn" class="ghost">Log out</button>
+        <button id="resetBtn" class="ghost">Reset progress</button>
+      </div>
+    </header>
+
+    <section class="boxes" aria-label="Learning boxes">
+      <button class="box active" data-box="1"><strong>1</strong><span>New</span><em id="count1">0</em></button>
+      <button class="box" data-box="2"><strong>2</strong><span>Learning</span><em id="count2">0</em></button>
+      <button class="box" data-box="3"><strong>3</strong><span>Learning</span><em id="count3">0</em></button>
+      <button class="box" data-box="4"><strong>4</strong><span>Learning</span><em id="count4">0</em></button>
+      <button class="box" data-box="5"><strong>5</strong><span>Mastered</span><em id="count5">0</em></button>
+    </section>
+
+    <section class="progress-row">
+      <div>
+        <span id="boxLabel">Box 1</span>
+        <span id="sessionLabel">0 cards</span>
+      </div>
+      <div class="capacity"><span id="capacityText">0 / 50</span></div>
+    </section>
+
+    <section id="card" class="card">
+      <div id="emptyState" class="empty hidden">
+        <h2>Nothing to practise</h2>
+        <p>This box is empty. Choose another box or introduce more words.</p>
+      </div>
+
+      <div id="questionArea">
+        <div class="tag" id="tag"></div>
+        <p class="prompt-label">Translate into French</p>
+        <h2 id="wordEn"></h2>
+        <p class="phrase" id="phraseEn"></p>
+
+        <form id="answerForm" autocomplete="off">
+          <label for="answer">Your answer</label>
+          <input id="answer" name="answer" type="text" autocapitalize="none" spellcheck="false" autofocus>
+          <button type="submit" class="primary">Check</button>
+        </form>
+
+        <div id="result" class="result hidden" aria-live="polite">
+          <div id="resultTitle"></div>
+          <div id="correctAnswer"></div>
+          <div id="correctPhrase"></div>
+          <button id="nextBtn" class="primary">Next card</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="introduceBtn" class="secondary">Introduce next word</button>
+      <button id="skipBtn" class="ghost">Skip</button>
+    </section>
+
+    <footer>
+      <p id="status"></p>
+    </footer>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
