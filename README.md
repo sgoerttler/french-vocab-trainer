@@ -1,84 +1,94 @@
 # French Vocab Trainer
 
-A static French vocabulary trainer using a five-box Karteikasten system.
+A static French vocabulary trainer for the 5000 most frequent French words, with per-user progress stored in Supabase.
 
 ## Files
 
 - `index.html` — application UI
 - `style.css` — styling
-- `app.js` — trainer logic and local progress storage
-- `vocabulary.json` — **not included here**; add your own vocabulary file
+- `5000_wordlist_french.csv` — the word list
+- `js/app.js` — controller: the UI state machine, login, wiring
+- `js/learner.js` — what the user knows: level belief and memory strengths
+- `js/scheduler.js` — which item comes next
+- `js/problems/` — problem types: how an item is asked and graded (`translation.js` for now)
+- `js/storage.js` — progress in Supabase
+- `js/view.js` — renders the UI state into the DOM
+- `js/wordlist.js` — loads the word list into items
 
-## vocabulary.json format
+The scripts are ES modules, so the app has to be served over HTTP (as for loading the CSV anyway), e.g. `python3 -m http.server`.
 
-The app expects an array like:
+## Architecture
 
-```json
-[
-  {
-    "rank": 1,
-    "word_fr": "être",
-    "word_en": "to be",
-    "tag": "verb",
-    "phrase_fr": "Je suis français.",
-    "phrase_en": "I am French."
-  },
-  {
-    "rank": 2,
-    "word_fr": "avoir",
-    "word_en": "to have",
-    "tag": "verb",
-    "phrase_fr": "J'ai une voiture.",
-    "phrase_en": "I have a car."
-  }
-]
+- **One UI state.** The screen is described by a single object `ui` in `js/app.js` (`login`, `loading`, `error`, `empty`, `question`, `feedback`), changed only through `setUi()`, which redraws everything via `render()` in `js/view.js`. The allowed transitions are listed at the top of `js/app.js`.
+- **No phases.** The learner has no placement or training mode; every answer goes through the same update.
+- **Items vs. problems.** The learner model and the scheduler only see *items* (`id`, `pos`, `type`) and right/wrong answers. How an item is shown and graded is up to its *problem type*.
+
+### Adding a problem type
+
+1. Create `js/problems/<name>.js` exporting an object with `id`, `answerLang`, `present(item, { isNew })`, `grade(item, input)` and `reveal(item)`. The contract is documented in `js/problems/index.js`; `translation.js` is the reference.
+2. Register it in `PROBLEM_TYPES` in `js/problems/index.js`.
+3. Load items with `type` set to its `id`, e.g. question-and-answer items `{ id, pos, type: "qa", question, answer }`.
+
+Things to decide when adding a new item source: ids must stay unique across all items, since `word_progress.word_id` is the only key (prefix them, and check the column type allows it); and the level estimate assumes items are ordered by difficulty (`pos`).
+
+## Word list format
+
+A CSV file with a header row and these columns:
+
+```csv
+rank,word_fr,word_en,tag,phrase_fr,phrase_en
+5,être,to be; being,"nm,v", tout le monde veut être beau , everybody wants to be beautiful
 ```
 
-Your fields are therefore:
+- `rank` — frequency rank; words are introduced in this order
+- `tag` — comma-separated word types such as `nm`, `nf`, `v`, `adj(f)`; the labels are defined in `TAGS` in `js/problems/translation.js`
+- Fields containing commas must be quoted. Surrounding spaces are trimmed.
 
-- `rank`
-- `word_fr`
-- `word_en`
-- `tag`
-- `phrase_fr`
-- `phrase_en`
+Stored progress refers to words by their row position in this file, so add new words at the end rather than inserting them.
 
-The app also accepts:
+## How training works
 
-```json
-{
-  "words": [
-    ...
-  ]
-}
-```
+Time is counted in answers, not days: words only fade while the user practises. There is no placement test and there are no phases: every answer updates the same estimates, and one rule picks the next word.
 
-## Karteikasten behaviour
+### The level: which words did the user know before?
 
-- Box 1 has a maximum of 50 cards.
-- New cards are introduced in `rank` order.
-- Correct answer: card advances one box.
-- Incorrect answer: card returns to Box 1.
-- Box 5 is the final/mastered box.
-- Cards are randomly selected within the currently selected box.
+The *level* L is the rank up to which the user knew words before training. Knowledge fades around it like an inverse sigmoid:
+`P(known | L) = sigmoid((L − rank) / 300)`.
 
-The current implementation treats accents as equivalent when checking answers. For example, `etre` is accepted for `être`.
+The app keeps a probability for every possible level (from below 0 for a complete beginner to beyond 5000 for someone who knows everything). It starts flat and is updated by Bayes with the first answer to every word, allowing 5% for slips and lucky guesses. Later answers to a word are about memory, not prior knowledge, and don't change the level.
 
-## Progress storage
+### Memory: how well does the user know a word now?
 
-For this GitHub Pages version, progress is stored in the browser using `localStorage`.
+Each answered word has a strength x and the answer count t when it was last asked:
+`p(correct) = sigmoid(x − 0.5 · ln(1 + answers since t))`, so the longer a word isn't shown, the likelier it is forgotten (power-law forgetting).
 
-This means progress is specific to the browser/device. It does **not** sync between computers or phones.
+- **Correct first answer:** x is the log-odds that the user knew the word, given the level (Bayes), and the memory counts as old, so it barely fades. A frequent word answered correctly practically never comes back.
+- **Wrong answer (first or later):** the word wasn't known; seeing the answer forms a new memory with x = −2, whatever came before. A word just failed is likely failed again, so it comes back soon (median 8 answers in simulation).
+- **Correct later answer:** `x ← x + 2 · (1 − p)` (Elo update): the more surprising the success, the more x grows. Wrong, then correct, comes back after about 40 answers; a correct answer at p = 0.7 multiplies the time until the word is likely forgotten by about 3.3.
 
-The storage format is intentionally simple so that a future Supabase backend can replace local storage without changing the vocabulary format.
+The strength after a wrong answer is the one trade-off setting: in simulation, raising it spaces failed words out more but fewer words get learned (−3: 127 words per 1500 answers, −2: 116, 0: 79).
+
+### Which word comes next?
+
+The word with the highest `usefulness × P(not known now)`, among words that are not resting. After each answer a word rests for a random 4–10 answers, so words answered wrongly together don't keep coming back in the same order.
+
+- **Usefulness** is `1/√(rank + 1)`. Not 1/rank: that is so steep that the few most frequent words would be asked over and over.
+- **P(not known)** comes from memory for answered words. For the others it comes from a level drawn at random from the level belief (Thompson sampling). While the level is uncertain the draws vary, so words across the plausible range are tried and the estimate settles within about 50 answers; once it is certain, the choice depends only on usefulness and memory.
+
+Once a question is answered, the French word is read aloud with the browser's built-in speech synthesis (Chrome uses its "Google français" voice); 🔊 plays it again.
+
+Answer checking ignores case and extra spaces. Accents are not required: `garcon` counts as correct for `garçon` and `ecole` for `école`, with a reminder of the accented spelling. Any other spelling mistake counts as wrong. If several French words share the same English prompt, the others are shown as a hint ("Not: …"), and typing one of them asks for another try instead of counting as wrong.
+
+## Supabase tables
+
+- `word_progress` — `user_id`, `word_id`, `score`, `application_time`, `memory_age`, `updated_at`; unique on `(user_id, word_id)`. One row per word the user has been asked: `score` is the strength x, `application_time` the answer count when the word was last asked, `memory_age` the age of the memory. Rows without `memory_age` come from the previous model (score = stability) and are converted on load; rows with `application_time = -1` are ignored.
+- `user_training_state` — `user_id` (unique), `application_time` (the user's total answer count), `level_low` (the estimated level, rounded), `level_high` (not used).
 
 ## GitHub Pages
 
 1. Create a GitHub repository.
-2. Upload `index.html`, `style.css`, `app.js`, and your `vocabulary.json`.
+2. Upload `index.html`, `style.css`, the `js/` folder and `5000_wordlist_french.csv`.
 3. In GitHub, open **Settings → Pages**.
 4. Select **Deploy from a branch**.
 5. Select your main branch and `/ (root)`.
 6. Save.
-
-Your trainer should then be available at the GitHub Pages URL for the repository.

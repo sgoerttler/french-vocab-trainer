@@ -1,7 +1,7 @@
 rank,word_fr,word_en,tag,phrase_fr,phrase_en
-1,le,"pro the; him, her, it, them","det,"," vive la politique, vive l'amour "," long live politics, long live love "
-2,de,"prep of, from, some, any","det,", il ne rêve que d'argent et de plaisirs , he only dreams of money and pleasure 
-3,un,"det, nm, pro a, an, one","adj,", je me suis cassé un ongle , I broke one of my fingernails 
+1,le," the; him, her, it, them","det,pro"," vive la politique, vive l'amour "," long live politics, long live love "
+2,de," of, from, some, any","det,prep", il ne rêve que d'argent et de plaisirs , he only dreams of money and pleasure 
+3,un,"a, an, one","det,nm,pro", je me suis cassé un ongle , I broke one of my fingernails 
 4,à,"to, at, in",prep, ils restent à l'école le plus longtemps possible , they remain at school as long as possible 
 5,être,to be; being,"nm,v", tout le monde veut être beau , everybody wants to be beautiful 
 6,et,and,conj, et les larmes se remirent à couler , and the tears started flowing again 
@@ -402,7 +402,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 401,objet,objective; object,nm, Mathias remit l'objet dans sa poche , Mathias returned the object into his pocket 
 402,unique,unique,adj(f), j'ai longtemps cru que tu étais unique , I have long believed that you were unique 
 403,souhaiter,to wish,v, l'équipage vous souhaite un bon voyage , the crew wishes you a pleasant voyage 
-404,afin,"order to, so that",in, fixer des cordes afin de descendre en rappel , set some ropes so that you can rappel down 
+404,afin,"in order to, so that",conj, fixer des cordes afin de descendre en rappel , set some ropes so that you can rappel down 
 405,peine,"effort, trouble",nf, mes jambes ne me soutenaient qu'à peine , my legs barely kept me standing 
 406,malgré,"despite, in spite of",prep, nous serons bons amis malgré tout , we will be good friends in spite of it all 
 407,période,period,"nm,nf", j'étais amoureuse pendant une brève période de ma vie , I was in love for a brief period of my life
@@ -417,14 +417,14 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 416,base,base,nf, les matériaux de base sont toujours les mêmes , the basic materials are always the same 
 417,espérer,to hope,v, j'espère obtenir une réponse claire , I hope to obtain a clear response 
 418,main,hand,nf, nous avons marché main dans la main , we walked hand-in-hand 
-419,gros,nadj(pl) big,"adv,", ce n'était pas un gros chien , it wasn't a large dog 
+419,gros,big,"nadj(pl),adv", ce n'était pas un gros chien , it wasn't a large dog 
 420,arrêter,"to stop, arrest",v, les deux dirigeants ont été arrêtés par la police , the two leaders were arrested by the police 
 421,retour,return,nm, votre retour pose énormément de problèmes , your return causes huge problems 
 422,prêt,ready,"adj,nm", le dîner est prêt! , supper is ready! 
 423,occasion,"chance, opportunity",nf," quand l'occasion se présentera, elle reviendra souvent "," when the opportunity arises, she'll return often"
 424,député,"deputy, parliamentary delegate",nm, j'ai écouté plusieurs interventions des députés , I heard several deputies' speeches 
 425,regarder,"to look, watch",v, je regarde les reportages depuis ce matin , I've been watching news reports since this morning
-426,plupart,the majority,"most,", la plupart des jeux vidéo violents sont japonais , most violent video games are Japanese 
+426,plupart,"most, the majority",nf, la plupart des jeux vidéo violents sont japonais , most violent video games are Japanese 
 427,deuxième,second,"det,nm,nf", tout le monde a besoin d'une deuxième opinion , everybody needs a second opinion 
 428,résultat,"result, follow-up",nm, nous avons pu constater les résultats hier , we were able to notice the results yesterday 
 429,écouter,to listen to,v, je pouvais l'écouter pendant des heures , I could listen to him for hours 
@@ -594,7 +594,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 593,rapidement,"quickly, rapidly",adv, ils ont passé rapidement dans l'histoire , they disappeared quickly into history 
 594,autour,around,"adv,nm", je t'emmènerai autour du monde , I'll take you around the world 
 595,réduire,to reduce,v, tu réduis les aliments graisseux et le chocolat , you reduce your intake of fatty foods and chocolate
-596,d'après,to,according, qui a bâti les pyramides d'après vous? ," according to you, who built the pyramids? "
+596,d'après,according to,prep, qui a bâti les pyramides d'après vous? ," according to you, who built the pyramids? "
 597,préférer,to prefer,v, préférez-vous que j'appelle la police? , would you prefer that I call the police? 
 598,rue,street,nf," je me promenais dans les rues, seule ", I strolled alone down the streets 
 599,riche,rich,nadj(f)," elle est jolie, riche, mince ... et amoureuse de mon mari "," she is cute, rich, thin ... and in love with my husband"
@@ -973,7 +973,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 972,opposition,opposition,nf, il est membre de l'opposition officielle , he is a member of the official opposition 
 973,maladie,"illness, disease",nf, ce n'est pas une maladie psychiatrique , it's not a psychiatric illness 
 974,outre,besides,"adv,prep", il a en outre publié deux ouvrages , he also published two works 
-975,tandis,while,no-tag, il pria tandis que l'océan gelait , he prayed while the ocean froze over 
+975,tandis,while,conj, il pria tandis que l'océan gelait , he prayed while the ocean froze over 
 976,construction,"construction, building",nf, son rôle dans la construction du produit final , his role in building the final product 
 977,bande,"band, strip",nf, Le Chili est une longue et étroite bande de terre , Chile is a long and narrow strip of land 
 978,signal,signal,nm, on va perdre le signal , we're going to lose the signal 
@@ -1175,7 +1175,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 1174,sortie,exit,nf, il alla chercher Josette à la sortie du théâtre , he went to look for Josette at the theatre exit 
 1175,profond,deep,"adv,nadj", le ciel était d'un bleu profond , the sky was a dark blue 
 1176,décrire,to describe,v, je n'aurais qu'à décrire ce que je voyais , all I had to do was describe what I saw 
-1177,etc,et cetera,"etc.,"," j'ai dormi dans les gares, etc. "," I slept in train stations, etc. "
+1177,etc,et cetera,adv," j'ai dormi dans les gares, etc. "," I slept in train stations, etc. "
 1178,récent,recent,adj, quel est votre regard sur les récents déboires? , what is your opinion of the recent disappointments?
 1179,télévision,television,nf, elle t'a vu à la télévision , she saw you on the television 
 1180,retraite,"retirement, pension",nf, c'était un rocker à la retraite , he's a retired rock-n-roll artist 
@@ -1496,7 +1496,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 1495,culturel,cultural,adj," la vie culturelle est appauvrie, terne et stagnante "," cultural life is impoverished, dull, and stagnant"
 1496,coopération,cooperation,nf, nous ne bénéficions pas toujours d'une coopération sérieuse de leur part , we don't always enjoy serious cooperation on their behalf
 1497,vertu,virtue,nf," la vertu et le vice, tout se confond "," virtue and vice, everything's getting mixed up "
-1498,d'autant,since,notag, il lui est d'autant plus facile d'en acquérir d'autres , it's so much easier for him to buy other ones
+1498,d'autant,since,adv, il lui est d'autant plus facile d'en acquérir d'autres , it's so much easier for him to buy other ones
 1499,leader,leader,"nm,nf", il est très difficile d'être un leader autochtone , it's difficult to be a native leader 
 1500,taille,"size, height",nf," je l'ai interrogée sur sa taille, sur son âge "," I asked her about her height, her age "
 1501,contenu,contents,nadj, il faut réviser la réglementation quant au contenu francophone , we must revise the regulation of French-speaking content
@@ -2082,7 +2082,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 2081,désoler,"to upset, sadden",v, je suis tellement désolé. désolé pour tout , I am so sorry. sorry for everything 
 2082,accélérer,"to speed up, accelerate",v, les événements pourraient donc s'accélérer , the events could thus accelerate 
 2083,littérature,literature,nf, je crois que la littérature africaine se porte bien , I think that African literature is faring very well
-2084,résiderv,reside,to, c'est là que réside l'avenir de nos enfants , that's where the future of our children lies 
+2084,résider,to reside,v, c'est là que réside l'avenir de nos enfants , that's where the future of our children lies 
 2085,adolescent,"teenager, adolescent",nm, nous étions alors de jeunes adolescents , we were young teenagers at the time 
 2086,dessiner,"to draw, design",v, je ne sais pas dessiner. c'est une frustration , I don't know how to draw. it's frustrating 
 2087,rompre,to break,v, il a rompu avec les Frères musulmans , he left the Muslim Brotherhood 
@@ -2224,7 +2224,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 2223,rivière,river,nf, laissez la rivière faire son travail , let the river do its work 
 2224,avertir,to warn,v, pourquoi ne m'avais-tu pas averti? , why didn't you warn me? 
 2225,rédaction,"writing, composition",nf, j'ai terminé la rédaction de ma thèse , I finished writing my thesis 
-2226,enceinte,pregnant; enclosure,"adjf,nf", je suis enceinte de six mois , I am six months pregnant 
+2226,enceinte,pregnant; enclosure,"adj(f),nf", je suis enceinte de six mois , I am six months pregnant 
 2227,substance,substance,nf, telle est son essence et sa substance , such is its essence and its substance 
 2228,soigner,"to treat, look after, take care over",v," toi, va soigner ton chien "," you, go take care of your dog "
 2229,récit,"account, narrative",nm," le soir, j'écoutais les récits de Robert "," that evening, I listened to Robert's stories "
@@ -3720,7 +3720,7 @@ rank,word_fr,word_en,tag,phrase_fr,phrase_en
 3719,baie,bay; berry,nf, la baie immense de Naples s'éployait sans fin , the immense bay of Naples extended endlessly
 3720,récompense,"reward, award",nf, ton courage mérite récompense , your courage should be rewarded 
 3721,étendue,"area, expanse, duration, extent, range",nf, il fut surpris de l'étendue de son savoir , he was surprised at the extent of her knowledge 
-3722,tiens,"ah, well","nadjpl,intj"," tiens, je te rends tes 5 livres "," here, I'm returning your 5 books "
+3722,tiens,"ah, well",intj," tiens, je te rends tes 5 livres "," here, I'm returning your 5 books "
 3723,carnet,"notebook, notepad",nm, j'inscrivais les rendez-vous sur mon carnet , I wrote the meetings in my notebook 
 3724,banc,"bench, workbench, pew",nm, il alla s'asseoir sur le banc , he went to sit on the bench 
 3725,réformer,"to re-form, reform, discharge",v, il était nécessaire de réformer l'ancien système d'assurance-chômage , it was necessary to reform the old unemployment insurance system
