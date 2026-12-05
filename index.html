@@ -90,12 +90,9 @@
 
         <form id="answerForm" autocomplete="off">
           <label for="answer">Your answer</label>
-          <input id="answer" name="answer" type="text" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <input id="answer" name="answer" type="text" placeholder="Leave empty to see the answer" autocapitalize="none" autocorrect="off" spellcheck="false">
           <p id="answerHint" class="answer-hint hidden" aria-live="polite"></p>
-          <div class="form-actions">
-            <button type="submit" class="primary">Check</button>
-            <button id="dontKnowBtn" type="button" class="secondary">I don't know</button>
-          </div>
+          <button type="submit" class="primary">Check</button>
         </form>
 
         <div id="result" class="result hidden" aria-live="polite">

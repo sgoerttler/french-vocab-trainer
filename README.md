@@ -103,6 +103,8 @@ The word with the highest `usefulness × P(not known now)`, among words that are
 
 Once a question is answered, the answer is read aloud with the browser's built-in speech synthesis (Chrome uses its "Google français" and "Google 普通话（中国大陆）" voices); 🔊 plays it again. Chinese is read from the characters, not the pinyin, which speech synthesis pronounces wrongly.
 
+Pressing Check with an empty answer means "I don't know": the answer is shown and counts as wrong.
+
 ### Answer checking: Chinese
 
 The English meaning is shown; the answer can be typed in pinyin or in characters (simplified or traditional). Pinyin is checked without tones and spaces: `nihao`, `ni3 hao3` and `nǐ hǎo` all count for 你好. Tones are optional; if some are typed (as numbers or marks) and don't match, the answer still counts, with a reminder ("Mind the tones"). Neutral tones have no number (`wo3men` or `wo3men5`). ü can be typed as `ü`, `v` or `u:`; plain `u` counts too, with a reminder. The feedback shows the characters, the pinyin with tone marks and, where different, the traditional characters.

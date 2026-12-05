@@ -21,7 +21,7 @@
       { kind: "answered", correct, title, answer, yourAnswer, detail }
       answer is shown large and read out in answerLang.
 
-    reveal(item) -> { kind: "answered", correct: false, ... }   for "I don't know"
+    reveal(item) -> { kind: "answered", correct: false, ... }   when the answer is left empty
 */
 
 import { translation } from "./translation.js";

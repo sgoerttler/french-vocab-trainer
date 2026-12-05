@@ -27,7 +27,7 @@
     login    --change language-->   language
     login    --sign in-->           loading --loaded--> question | empty
     loading  --failed-->            error
-    question --answer / give up-->  feedback
+    question --answer / empty answer (give up)-->  feedback
     question --retry needed-->      question (with hint)
     question --skip / new word-->   question | empty
     feedback --next / new word-->   question | empty
@@ -97,8 +97,9 @@ function askNext({ newItem = false } = {}) {
 function submitAnswer(input) {
   if (ui.screen !== "question") return;
 
+  // Checking an empty answer means "I don't know": the answer is shown.
   if (!input.trim()) {
-    setUi({ ...ui, hint: "Type your answer, or choose “I don't know”." });
+    giveUp();
     return;
   }
 
@@ -342,7 +343,6 @@ $("answerForm").addEventListener("submit", event => {
 $("answer").addEventListener("input", () => {
   if (ui.screen === "question" && ui.hint) setUi({ ...ui, hint: "" });
 });
-$("dontKnowBtn").addEventListener("click", giveUp);
 $("speakBtn").addEventListener("click", () => {
   if (ui.screen === "feedback") speak(ui.grade.answer, ui.problem.type.answerLang);
 });
