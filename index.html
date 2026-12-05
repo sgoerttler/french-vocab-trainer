@@ -3,15 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>French-English Flashcard Box</title>
+  <title>Flashcard Box</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- Language screen: shown first -->
+  <section id="languageScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <h1>Flashcard Box</h1>
+      <p class="language-question">Which language do you want to practise?</p>
+      <div id="languageChoices" class="language-choices"></div>
+    </div>
+  </section>
+
   <!-- Login / signup screen -->
   <section id="authScreen" class="auth-screen hidden">
     <div class="auth-card">
-      <h1>French-English<br>Flashcard Box</h1>
+      <h1 id="authTitle">Flashcard Box</h1>
       <form id="loginForm">
         <label for="email">Email</label>
         <input
@@ -39,6 +48,7 @@
       </button>
 
       <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <button id="authLanguageBtn" type="button" class="ghost auth-language">Change language</button>
     </div>
   </section>
 
@@ -47,11 +57,12 @@
   <main id="app" class="app hidden">
 
     <header class="topbar">
-      <h1>French-English<br>Flashcard Box</h1>
+      <h1 id="appTitle">Flashcard Box</h1>
 
       <div class="account">
         <span id="userEmail" class="user-email"></span>
         <div class="account-actions">
+          <button id="languageBtn" type="button" class="ghost">Switch language</button>
           <button id="logoutBtn" type="button" class="ghost">Log out</button>
           <button id="resetBtn" type="button" class="ghost danger">Reset progress</button>
         </div>
@@ -72,9 +83,9 @@
 
       <div id="questionArea" class="hidden">
         <div class="tag" id="tag"></div>
-        <p class="prompt-label" id="promptLabel">Translate into French</p>
-        <h2 id="promptText"></h2>
+        <p class="prompt-label" id="promptLabel"></p>
         <p class="phrase" id="promptContext"></p>
+        <h2 id="promptText"></h2>
         <p class="prompt-hint hidden" id="promptHint"></p>
 
         <form id="answerForm" autocomplete="off">

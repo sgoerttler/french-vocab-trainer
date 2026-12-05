@@ -1,5 +1,5 @@
 /*
-  Progress is stored per user in Supabase:
+  Progress is stored per user and language (lang, see languages.js) in Supabase:
   - word_progress: one row per answered item; score holds the strength x,
     application_time the answer count t of the last answer and memory_age
     the age a of the memory (see learner.js). Rows without memory_age come
@@ -20,13 +20,14 @@ export const db = window.supabase
 
 // Returns the saved progress in the form the Learner constructor takes.
 // Rows for unknown ids are dropped.
-export async function loadProgress(userId, knownIds) {
+export async function loadProgress(userId, lang, knownIds) {
   const rows = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await db
       .from("word_progress")
       .select("word_id, application_time, score, memory_age")
       .eq("user_id", userId)
+      .eq("lang", lang)
       .gte("application_time", 0)
       .order("word_id")
       .range(from, from + PAGE_SIZE - 1);
@@ -40,6 +41,7 @@ export async function loadProgress(userId, knownIds) {
     .from("user_training_state")
     .select("level_low, application_time")
     .eq("user_id", userId)
+    .eq("lang", lang)
     .maybeSingle();
 
   if (error) throw error;
@@ -65,10 +67,11 @@ export async function loadProgress(userId, knownIds) {
 // Takes a snapshot of the learner now, and returns a function that uploads it.
 // Snapshotting first means a later answer or a reset cannot change what an
 // already queued save writes.
-export function progressSnapshot(userId, learner, changedIds) {
+export function progressSnapshot(userId, lang, learner, changedIds) {
   const updatedAt = new Date().toISOString();
   const progressRows = changedIds.map(id => ({
     user_id: userId,
+    lang,
     word_id: id,
     score: learner.cards.get(id).strength,
     application_time: learner.cards.get(id).applicationTime,
@@ -77,6 +80,7 @@ export function progressSnapshot(userId, learner, changedIds) {
   }));
   const stateRow = {
     user_id: userId,
+    lang,
     level_low: Math.round(learner.level),
     level_high: learner.itemCount - 1,
     application_time: learner.applicationTime
@@ -86,20 +90,20 @@ export function progressSnapshot(userId, learner, changedIds) {
     for (let i = 0; i < progressRows.length; i += PAGE_SIZE) {
       const { error } = await db
         .from("word_progress")
-        .upsert(progressRows.slice(i, i + PAGE_SIZE), { onConflict: "user_id,word_id" });
+        .upsert(progressRows.slice(i, i + PAGE_SIZE), { onConflict: "user_id,lang,word_id" });
       if (error) throw error;
     }
 
     const { error } = await db
       .from("user_training_state")
-      .upsert(stateRow, { onConflict: "user_id" });
+      .upsert(stateRow, { onConflict: "user_id,lang" });
     if (error) throw error;
   };
 }
 
-export async function deleteProgress(userId) {
+export async function deleteProgress(userId, lang) {
   for (const table of ["word_progress", "user_training_state"]) {
-    const { error } = await db.from(table).delete().eq("user_id", userId);
+    const { error } = await db.from(table).delete().eq("user_id", userId).eq("lang", lang);
     if (error) throw error;
   }
 }

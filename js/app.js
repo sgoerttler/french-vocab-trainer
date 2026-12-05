@@ -1,7 +1,8 @@
 /*
-  French-English vocabulary trainer: the controller.
+  Vocabulary trainer (French, Chinese): the controller.
 
   Modules:
+    languages.js    the languages on offer and their word lists
     wordlist.js     loads the items to learn
     learner.js      what the user knows (level and memory)
     scheduler.js    which item comes next
@@ -12,6 +13,7 @@
   The whole screen is described by one UI state, `ui`, changed only through
   setUi(). Its possible values:
 
+    { screen: "language" }                  choosing the language to practise
     { screen: "login" }
     { screen: "loading", message }
     { screen: "error", message }            loading failed, reload needed
@@ -20,6 +22,9 @@
     { screen: "feedback", problem, grade }  answer graded, waiting for "Next"
 
   Transitions:
+    language --chosen, signed in--> loading
+    language --chosen-->            login
+    login    --change language-->   language
     login    --sign in-->           loading --loaded--> question | empty
     loading  --failed-->            error
     question --answer / give up-->  feedback
@@ -27,8 +32,10 @@
     question --skip / new word-->   question | empty
     feedback --next / new word-->   question | empty
     any      --sign out-->          login
+    any      --switch language-->   language
 */
 
+import { LANGUAGES, languageById } from "./languages.js";
 import { loadWordlist } from "./wordlist.js";
 import { Learner } from "./learner.js";
 import { chooseNextItem } from "./scheduler.js";
@@ -37,12 +44,15 @@ import {
   db, loadProgress, progressSnapshot, deleteProgress, createSaveQueue
 } from "./storage.js";
 import {
-  $, render, answerInput, selectAnswer, setStatus, setAuthMessage, setBusy, speak
+  $, render, renderLanguageChoices, setTitle,
+  answerInput, selectAnswer, setStatus, setAuthMessage, setBusy, speak
 } from "./view.js";
 
-const WORDLIST_URL = "5000_wordlist_french.csv";
+const LAST_LANGUAGE_KEY = "vocabTrainer.language";
 
-let items = [];             // sorted by pos
+let language = null;        // one of LANGUAGES, chosen on the language screen
+const wordlists = new Map(); // language id -> items, loaded once
+let items = [];             // of the current language, sorted by pos
 let user = null;
 let learner = null;         // null until the user's progress is loaded
 let skipped = new Set();    // ids skipped since the last answer
@@ -68,7 +78,7 @@ function setUi(next) {
 function statsText() {
   if (!learner) return "";
   const level = Math.max(0, Math.round(learner.level / 50) * 50);
-  return `Level ≈ rank ${level} · ${learner.cards.size} words practised`;
+  return `Level ≈ ${language.levelText(level, items)} · ${learner.cards.size} words practised`;
 }
 
 // ---------- Training flow ----------
@@ -123,7 +133,7 @@ function completeQuestion(grade) {
 // was answered, together with the answer counter and level.
 function saveChanges() {
   const ids = learner.takeUnsaved();
-  if (ids.length) saves.add(progressSnapshot(user.id, learner, ids));
+  if (ids.length) saves.add(progressSnapshot(user.id, language.id, learner, ids));
 }
 
 function skip() {
@@ -137,9 +147,29 @@ function addNewItem() {
   askNext({ newItem: true });
 }
 
+// ---------- Language ----------
+
+function chooseLanguage(id) {
+  language = languageById(id);
+  localStorage.setItem(LAST_LANGUAGE_KEY, language.id);
+  setTitle(language.title);
+  if (user) startSession(user);
+  else setUi({ screen: "login" });
+}
+
+async function switchLanguage() {
+  setBusy($("languageBtn"), true);
+  await saves.settled();  // progress is saved per language
+  setBusy($("languageBtn"), false);
+  learner = null;
+  setStatus("");
+  setUi({ screen: "language" });
+}
+
 // ---------- Session ----------
 
 async function startSession(signedInUser) {
+  const sessionLanguage = language;
   user = signedInUser;
   learner = null;
   skipped = new Set();
@@ -151,19 +181,22 @@ async function startSession(signedInUser) {
   setUi({ screen: "loading", message: "Loading your words…" });
 
   try {
-    if (!items.length) items = await loadWordlist(WORDLIST_URL);
+    if (!wordlists.has(language.id)) {
+      wordlists.set(language.id, await loadWordlist(language.wordlist, language.problem));
+    }
+    items = wordlists.get(language.id);
   } catch (error) {
     console.error(error);
     setUi({
       screen: "error",
-      message: `Could not load the word list (${WORDLIST_URL}). Please reload the page.`
+      message: `Could not load the word list (${language.wordlist}). Please reload the page.`
     });
     return;
   }
 
   let saved;
   try {
-    saved = await loadProgress(user.id, new Set(items.map(item => item.id)));
+    saved = await loadProgress(user.id, language.id, new Set(items.map(item => item.id)));
   } catch (error) {
     console.error(error);
     setUi({
@@ -173,8 +206,8 @@ async function startSession(signedInUser) {
     return;
   }
 
-  // The user may have signed out while progress was loading.
-  if (user !== signedInUser) return;
+  // The user may have signed out or switched language while progress was loading.
+  if (user !== signedInUser || language !== sessionLanguage) return;
 
   learner = new Learner(items.length, saved);
   saveChanges();  // progress converted from the previous model
@@ -271,14 +304,14 @@ async function logOut() {
 
 async function resetProgress() {
   if (!learner) return;
-  if (!confirm("Reset all learning progress? This cannot be undone.")) return;
+  if (!confirm(`Reset all your ${language.english} progress? This cannot be undone.`)) return;
 
   setBusy($("resetBtn"), true);
 
   try {
     // Let pending saves finish so they cannot recreate deleted rows.
     await saves.settled();
-    await deleteProgress(user.id);
+    await deleteProgress(user.id, language.id);
 
     learner = new Learner(items.length);
     skipped = new Set();
@@ -298,6 +331,9 @@ $("loginForm").addEventListener("submit", signIn);
 $("signupBtn").addEventListener("click", signUp);
 $("logoutBtn").addEventListener("click", logOut);
 $("resetBtn").addEventListener("click", resetProgress);
+$("languageBtn").addEventListener("click", switchLanguage);
+$("authLanguageBtn").addEventListener("click", () => setUi({ screen: "language" }));
+renderLanguageChoices(LANGUAGES, localStorage.getItem(LAST_LANGUAGE_KEY), chooseLanguage);
 
 $("answerForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -314,9 +350,11 @@ $("nextBtn").addEventListener("click", () => askNext());
 $("skipBtn").addEventListener("click", skip);
 $("introduceBtn").addEventListener("click", addNewItem);
 
+// Starts on the language screen; a user who is still signed in goes straight
+// to the words once a language is chosen.
 async function init() {
   if (!db) {
-    setUi({ screen: "login" });
+    setUi({ screen: "language" });
     setAuthMessage(
       "Could not load the login service. Check your connection and reload the page.",
       true
@@ -331,11 +369,8 @@ async function init() {
   });
 
   const { data: { session } } = await db.auth.getSession();
-  if (session?.user) {
-    await startSession(session.user);
-  } else {
-    setUi({ screen: "login" });
-  }
+  user = session?.user ?? null;
+  setUi({ screen: "language" });
 }
 
 init();

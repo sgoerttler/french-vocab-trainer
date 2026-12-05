@@ -19,13 +19,15 @@
     grade(item, input) -> one of
       { kind: "retry", message }    not graded, the user should try again
       { kind: "answered", correct, title, answer, yourAnswer, detail }
+      answer is shown large and read out in answerLang.
 
     reveal(item) -> { kind: "answered", correct: false, ... }   for "I don't know"
 */
 
 import { translation } from "./translation.js";
+import { chinese } from "./chinese.js";
 
-const PROBLEM_TYPES = new Map([translation].map(type => [type.id, type]));
+const PROBLEM_TYPES = new Map([translation, chinese].map(type => [type.id, type]));
 
 // A problem is one item, asked once, with the problem type that asks it.
 export function createProblem(item, { isNew }) {

@@ -15,8 +15,13 @@ export function render(ui, { stats = "", canAddNewItem = false } = {}) {
   const newProblem = ui.problem && ui.problem !== previous.problem;
   previous = { screen: ui.screen, problem: ui.problem };
 
+  show("languageScreen", ui.screen === "language");
   show("authScreen", ui.screen === "login");
-  show("app", ui.screen !== "login");
+  show("app", ui.screen !== "login" && ui.screen !== "language");
+  if (ui.screen === "language") {
+    if (entered) ($("languageChoices").querySelector(".last") ?? $("languageChoices").firstElementChild)?.focus();
+    return;
+  }
   if (ui.screen === "login") {
     if (entered) $("email").focus();
     return;
@@ -55,6 +60,31 @@ export function render(ui, { stats = "", canAddNewItem = false } = {}) {
   }
 }
 
+// One button per language; the one used last is marked, and focused.
+export function renderLanguageChoices(languages, lastId, onChoose) {
+  $("languageChoices").replaceChildren(...languages.map(language => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "language-choice" + (language.id === lastId ? " last" : "");
+    button.lang = language.id;
+    button.innerHTML = `<span class="language-name"></span><span class="language-english"></span>`;
+    button.querySelector(".language-name").textContent = language.name;
+    button.querySelector(".language-english").textContent = language.english;
+    button.addEventListener("click", () => {
+      for (const other of $("languageChoices").children) other.classList.toggle("last", other === button);
+      onChoose(language.id);
+    });
+    return button;
+  }));
+}
+
+export function setTitle(title) {
+  document.title = `${title} Flashcard Box`;
+  for (const id of ["authTitle", "appTitle"]) {
+    $(id).replaceChildren(title, document.createElement("br"), "Flashcard Box");
+  }
+}
+
 function renderPrompt({ type, view }) {
   $("tag").replaceChildren(...(view.tags ?? []).map(({ label, color }) => {
     const pill = document.createElement("span");
@@ -66,6 +96,7 @@ function renderPrompt({ type, view }) {
 
   $("promptLabel").textContent = view.label;
   $("promptText").textContent = view.prompt;
+  fitPrompt();
   $("promptContext").textContent = view.context ?? "";
   $("promptHint").textContent = view.hint ?? "";
   show("promptHint", Boolean(view.hint));
@@ -76,14 +107,44 @@ function renderPrompt({ type, view }) {
   $("resultDetail").lang = type.answerLang ?? "";
 }
 
+// Shrinks the prompt until it fits in three lines, so on a phone the whole
+// word stays visible above the on-screen keyboard.
+const PROMPT_MAX_LINES = 3;
+const PROMPT_MIN_PX = 18;
+const PROMPT_LINE_HEIGHT = 1.15; // matches #promptText in style.css
+
+function fitPrompt() {
+  const el = $("promptText");
+  el.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (size > PROMPT_MIN_PX &&
+         el.offsetHeight > PROMPT_MAX_LINES * size * PROMPT_LINE_HEIGHT + 1) {
+    size -= 1;
+    el.style.fontSize = `${size}px`;
+  }
+}
+
+// Refit on rotation, but not when only the height changes (keyboard opening).
+let lastWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === lastWidth) return;
+  lastWidth = window.innerWidth;
+  if ($("promptText").textContent) fitPrompt();
+});
+
 // Reads text aloud with the browser's speech synthesis (no API key needed).
-// Prefers a Google voice for the language (Chrome has "Google français").
-const SPEECH_LOCALES = { fr: "fr-FR" };
+// Prefers a voice for the exact locale (Mandarin from mainland China, not
+// Cantonese from Hong Kong), and a Google one among them (Chrome has
+// "Google français" and "Google 普通话（中国大陆）").
+const SPEECH_LOCALES = { fr: "fr-FR", zh: "zh-CN" };
 
 export function speak(text, lang) {
   if (!text || !lang || !("speechSynthesis" in window)) return;
   const locale = SPEECH_LOCALES[lang] ?? lang;
-  const voices = speechSynthesis.getVoices().filter(voice => voice.lang.startsWith(lang));
+  const voiceLang = (voice) => voice.lang.replace("_", "-");
+  const all = speechSynthesis.getVoices();
+  const exact = all.filter(voice => voiceLang(voice) === locale);
+  const voices = exact.length ? exact : all.filter(voice => voiceLang(voice).startsWith(lang));
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = locale;
   utterance.voice = voices.find(voice => voice.name.includes("Google")) ?? voices[0] ?? null;

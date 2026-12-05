@@ -48,10 +48,10 @@ function normalizePrompt(value) {
   return value.toLowerCase().trim().replace(/\s+/g, " ");
 }
 
-// CSV columns: rank, word_fr, word_en, tag, phrase_fr, phrase_en.
-// Returns the words sorted by rank, each with `alternatives`: the other words
-// sharing the same English prompt.
-export async function loadWordlist(url) {
+// Every CSV has the columns rank and word_en (the English prompt), plus what
+// its problem type needs (see README). Returns the words sorted by rank, each
+// with `alternatives`: the other words sharing the same English prompt.
+export async function loadWordlist(url, type) {
   const response = await fetch(url, { cache: "no-cache" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -68,7 +68,7 @@ export async function loadWordlist(url) {
         ...fields,
         // The id is the CSV row position, which is what stored progress refers to.
         id: String(index),
-        type: "translation",
+        type,
         rank: Number(fields.rank) || index + 1
       };
     })
