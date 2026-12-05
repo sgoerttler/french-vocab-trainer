@@ -18,8 +18,10 @@
 
     grade(item, input) -> one of
       { kind: "retry", message }    not graded, the user should try again
-      { kind: "answered", correct, title, answer, yourAnswer, detail }
-      answer is shown large and read out in answerLang.
+      { kind: "answered", correct, title, answer, reading, yourAnswer, detail }
+      title is one line. answer is shown large and read out in answerLang;
+      reading (optional, short, e.g. pinyin) next to it, in the same line;
+      detail (optional, any length) below the "Next card" button.
 
     reveal(item) -> { kind: "answered", correct: false, ... }   when the answer is left empty
 */

@@ -192,13 +192,30 @@ input {
   margin-bottom: 6px;
 }
 
+/* The question form and the result share these slots, so they have the same
+   height in both and "Next card" lands exactly where "Check" was. */
+.slot-label {
+  display: block;
+  height: 1.45em;
+  margin-bottom: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-field {
+  height: 54px;
+  margin-bottom: 6px;
+}
+
 input:focus {
   border-color: #333;
   outline: none;
 }
 
 .answer-hint {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   color: #9a4b00;
   font-size: .9rem;
 }
@@ -243,53 +260,75 @@ input:focus {
   margin-top: 16px;
 }
 
+/* Same width and slots as the form (see .slot-label, .slot-field). */
 .result {
   max-width: 540px;
-  margin: 22px auto 0;
-  padding: 16px;
-  border-radius: 12px;
+  margin: 0 auto;
   text-align: left;
+}
+
+.result.correct #resultTitle { color: #1e7a34; }
+.result.wrong #resultTitle { color: #b3261e; }
+
+/* Takes the place of the answer input: same size, tinted by the result. */
+.answer-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 6px 0 14px;
+  border: 2px solid #ccc;
+  border-radius: 10px;
   background: #f3f3f3;
 }
 
-.result.correct {
-  background: #e9f7ed;
-}
-
-.result.wrong {
-  background: #fff0ef;
-}
-
-#resultTitle {
-  font-weight: 800;
-  margin-bottom: 8px;
-}
+.result.correct .answer-box { background: #e9f7ed; border-color: #a8d8b5; }
+.result.wrong .answer-box { background: #fff0ef; border-color: #e3b4b0; }
 
 #correctAnswer {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
-.answer-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+#correctAnswer:lang(zh) {
+  font-size: 1.6rem;  /* characters need the room */
+  font-weight: 600;
+  overflow: visible;
+}
+
+#resultReading {
+  color: #444;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .speak {
-  padding: 2px 8px;
+  margin-left: auto;
+  flex: none;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.1rem;
   line-height: 1.4;
 }
 
-.your-answer {
+.speak:hover { background: rgba(0, 0, 0, .06); }
+
+.result-extra {
   color: #666;
-  margin-top: 2px;
+  margin-top: 8px;
 }
 
-#resultDetail {
-  color: #666;
-  margin-top: 4px;
-}
+.result-extra:empty { display: none; }
 
 .empty h2 { margin-bottom: 6px; }
 .empty p { color: #777; }
@@ -403,15 +442,4 @@ footer {
 .language-english {
   color: #666;
   font-size: .9rem;
-}
-
-/* Characters are shown larger than Latin script: strokes need the room. */
-#correctAnswer:lang(zh) {
-  font-size: 2rem;
-  font-weight: 600;
-}
-
-#resultDetail:lang(zh) {
-  font-size: 1.1rem;
-  color: #333;
 }

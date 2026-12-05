@@ -54,9 +54,8 @@ export function render(ui, { stats = "", canAddNewItem = false } = {}) {
   } else {
     renderResult(ui.problem, ui.grade);
     if (entered) {
-      // Scroll only as far as the answer, not down to the button: the top of
-      // the card stays in view, and Enter still works since the button has focus.
-      focusWithoutJump($("nextBtn"), $("correctAnswer"));
+      // "Next card" is where "Check" was, so this normally doesn't scroll.
+      focusWithoutJump($("nextBtn"));
       speak(ui.grade.answer, ui.problem.type.answerLang);
     }
   }
@@ -65,9 +64,9 @@ export function render(ui, { stats = "", canAddNewItem = false } = {}) {
 // Plain focus() centres the element in the window when it is not fully
 // visible, so the page jumped on every question and answer. This scrolls
 // only as far as needed to show it, and not at all if it is visible.
-function focusWithoutJump(element, showElement = element) {
+function focusWithoutJump(element) {
   element.focus({ preventScroll: true });
-  showElement.scrollIntoView({ block: "nearest" });
+  element.scrollIntoView({ block: "nearest" });
 }
 
 // One button per language; the one used last is marked, and focused.
@@ -167,6 +166,7 @@ function renderResult(problem, grade) {
   $("result").classList.toggle("wrong", !grade.correct);
   $("resultTitle").textContent = grade.title;
   $("correctAnswer").textContent = grade.answer;
+  $("resultReading").textContent = grade.reading ?? "";
   $("yourAnswer").textContent = grade.yourAnswer ? `You wrote: ${grade.yourAnswer}` : "";
   show("yourAnswer", Boolean(grade.yourAnswer));
   $("resultDetail").textContent = grade.detail ?? "";

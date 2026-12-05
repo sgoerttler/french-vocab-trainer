@@ -88,22 +88,26 @@
         <h2 id="promptText"></h2>
         <p class="prompt-hint hidden" id="promptHint"></p>
 
+        <!-- The question form and the result have the same three slots (a label
+             row, a field of the input's height, a button), so "Next card"
+             appears exactly where "Check" was. Extras go below the button. -->
         <form id="answerForm" autocomplete="off">
-          <label for="answer">Your answer</label>
-          <input id="answer" type="text" autocomplete="off" enterkeyhint="go" placeholder="Leave empty to see the answer" autocapitalize="none" autocorrect="off" spellcheck="false">
-          <p id="answerHint" class="answer-hint hidden" aria-live="polite"></p>
+          <label for="answer" class="slot-label">Your answer</label>
+          <input id="answer" class="slot-field" type="text" autocomplete="off" enterkeyhint="go" placeholder="Leave empty to see the answer" autocapitalize="none" autocorrect="off" spellcheck="false">
           <button type="submit" class="primary">Check</button>
+          <p id="answerHint" class="answer-hint hidden" aria-live="polite"></p>
         </form>
 
         <div id="result" class="result hidden" aria-live="polite">
-          <div id="resultTitle"></div>
-          <div class="answer-line">
-            <div id="correctAnswer"></div>
-            <button id="speakBtn" type="button" class="ghost speak hidden" aria-label="Say it again" title="Say it again">🔊</button>
+          <div id="resultTitle" class="slot-label"></div>
+          <div class="slot-field answer-box">
+            <span id="correctAnswer"></span>
+            <span id="resultReading"></span>
+            <button id="speakBtn" type="button" class="speak hidden" aria-label="Say it again" title="Say it again">🔊</button>
           </div>
-          <div id="yourAnswer" class="your-answer hidden"></div>
-          <div id="resultDetail"></div>
           <button id="nextBtn" type="button" class="primary">Next card</button>
+          <div id="yourAnswer" class="result-extra hidden"></div>
+          <div id="resultDetail" class="result-extra"></div>
         </div>
       </div>
     </section>

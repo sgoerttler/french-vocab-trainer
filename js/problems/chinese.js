@@ -97,14 +97,14 @@ const TITLES = {
 };
 
 function result(word, correct, title, input = "") {
-  const traditional = word.traditional ? ` · traditional ${word.traditional}` : "";
   return {
     kind: "answered",
     correct,
     title,
     answer: word.hanzi,          // shown large and read out
+    reading: word.pinyin,
     yourAnswer: input.trim(),
-    detail: `${word.pinyin}${traditional}`
+    detail: word.traditional ? `Traditional: ${word.traditional}` : ""
   };
 }
 
