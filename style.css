@@ -117,8 +117,11 @@ h1 {
   text-align: center;
 }
 
+/* Top-aligned, unlike the loading and empty states: centred, the prompt
+   moved whenever the content below it changed height (question → feedback). */
 #questionArea {
   width: 100%;
+  align-self: flex-start;
 }
 
 .loading-state {

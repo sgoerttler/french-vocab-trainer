@@ -50,14 +50,22 @@ export function render(ui, { stats = "", canAddNewItem = false } = {}) {
   if (ui.screen === "question") {
     $("answerHint").textContent = ui.hint;
     show("answerHint", Boolean(ui.hint));
-    if (entered) $("answer").focus();
+    if (entered) focusWithoutJump($("answer"));
   } else {
     renderResult(ui.problem, ui.grade);
     if (entered) {
-      $("nextBtn").focus();
+      focusWithoutJump($("nextBtn"));
       speak(ui.grade.answer, ui.problem.type.answerLang);
     }
   }
+}
+
+// Plain focus() centres the element in the window when it is not fully
+// visible, so the page jumped on every question and answer. This scrolls
+// only as far as needed to show it, and not at all if it is visible.
+function focusWithoutJump(element) {
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: "nearest" });
 }
 
 // One button per language; the one used last is marked, and focused.
